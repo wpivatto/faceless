@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "estudio",
+      "runtimeExecutable": "C:\\xampp\\php\\php.exe",
+      "runtimeArgs": ["-S", "localhost:8765", "-t", "C:\\xampp\\htdocs\\json2video"],
+      "port": 8765
+    }
+  ]
+}

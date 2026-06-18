@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estúdio — Vídeos Faceless</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">Estúdio Faceless</span>
+      <span class="tagline">vídeos para o seu canal dark — sem aparecer</span>
+    </div>
+    <span class="credits" id="credits">créditos: ∞ (teste)</span>
+  </header>
+
+  <main class="layout">
+    <section class="controls">
+      <h1>Novo vídeo</h1>
+
+      <!-- ===== DIRETOR IA ===== -->
+      <fieldset class="director">
+        <legend>🧠 Diretor IA</legend>
+        <p class="hint">Escolha o formato, diga o tema e o tempo. A IA escreve a narração, divide em cenas e cria título + hashtags.</p>
+        <label>Formato do vídeo
+          <select id="nicho">
+            <option value="">— livre —</option>
+            <option value="curiosidades">Curiosidades</option>
+            <option value="top5">Top 5 / listas</option>
+            <option value="historias">Histórias / relatos</option>
+            <option value="motivacao">Motivação</option>
+            <option value="misterio">Mistério / casos não resolvidos</option>
+            <option value="terror">Histórias de terror</option>
+            <option value="historia">Fatos históricos</option>
+          </select>
+        </label>
+        <label>Tema ou briefing
+          <textarea id="tema" rows="3" placeholder="Curto (ex: 'o desaparecimento do voo MH370') ou um briefing completo (ex: 'top 5 mistérios da Amazônia, tom investigativo, começar com uma pergunta forte e terminar chamando pra comentar')">curiosidades sobre o espaço</textarea>
+        </label>
+        <small class="hint">Quanto mais detalhe você der (pontos a cobrir, tom, público), mais o roteiro sai do seu jeito.</small>
+        <div class="grid-2">
+          <label>Duração (segundos)
+            <input id="duracao" type="number" value="30" min="10" max="120" step="5" />
+          </label>
+          <label style="display:flex; align-items:flex-end;">
+            <button id="gerarRoteiro" type="button" class="secondary">✨ Gerar roteiro</button>
+          </label>
+        </div>
+        <div id="diretorStatus" class="hint"></div>
+      </fieldset>
+
+      <!-- ===== PÓS-PRODUÇÃO (pra postar) ===== -->
+      <fieldset id="postBox" hidden>
+        <legend>📋 Pra postar</legend>
+        <label>Título
+          <input id="postTitle" type="text" readonly />
+        </label>
+        <label>Descrição
+          <textarea id="postDesc" rows="2" readonly></textarea>
+        </label>
+        <label>Hashtags
+          <input id="postTags" type="text" readonly />
+        </label>
+        <button id="copiarPost" type="button" class="secondary small">📋 Copiar tudo</button>
+      </fieldset>
+
+      <!-- ===== CENAS ===== -->
+      <fieldset>
+        <legend>Cenas <span id="contaCenas" class="muted-inline"></span></legend>
+        <div id="cenas"></div>
+        <button id="addCena" type="button" class="secondary small">➕ Adicionar cena</button>
+      </fieldset>
+
+      <!-- ===== VISUAL (global p/ as cenas IA) ===== -->
+      <fieldset>
+        <legend>Visual por IA</legend>
+        <label>Estilo das imagens
+          <select id="aiEstilo">
+            <option value="">— sem estilo (usa o prompt como está) —</option>
+            <option value="realista" selected>Realista (foto)</option>
+            <option value="cinematografico">Cinematográfico</option>
+            <option value="sombrio">🕯️ Sombrio / dark</option>
+            <option value="cartoon">Desenho / cartoon</option>
+            <option value="anime">Anime</option>
+            <option value="3d">3D render</option>
+            <option value="pintura">Pintura digital</option>
+            <option value="aquarela">Aquarela</option>
+            <option value="pixel">Pixel art</option>
+          </select>
+        </label>
+        <div class="grid-2">
+          <label>Modelo
+            <select id="aiModel">
+              <option value="flux-pro">Flux Pro (realista, melhor)</option>
+              <option value="flux-schnell">Flux Schnell (rápido/barato)</option>
+              <option value="freepik-classic">Freepik Classic (ilustração)</option>
+            </select>
+          </label>
+          <label>Proporção
+            <select id="aiAspect">
+              <option value="vertical" selected>Vertical (9:16)</option>
+              <option value="squared">Quadrado (1:1)</option>
+              <option value="horizontal">Horizontal (16:9)</option>
+            </select>
+          </label>
+        </div>
+        <small class="hint">O estilo vale pras cenas geradas por IA. Cenas com arquivo enviado usam o seu arquivo.</small>
+      </fieldset>
+
+      <!-- ===== VOZ ===== -->
+      <fieldset>
+        <legend>Voz</legend>
+        <label>Voz (Azure = sem créditos)
+          <select id="voz">
+            <optgroup label="Masculinas (graves)">
+              <option value="pt-BR-AntonioNeural">Antônio (PT-BR)</option>
+              <option value="pt-BR-DonatoNeural">Donato (PT-BR)</option>
+              <option value="pt-BR-NicolauNeural">Nicolau (PT-BR)</option>
+              <option value="pt-BR-HumbertoNeural">Humberto (PT-BR)</option>
+              <option value="en-US-GuyNeural">Guy (EN-US)</option>
+            </optgroup>
+            <optgroup label="Femininas">
+              <option value="pt-BR-FranciscaNeural">Francisca (PT-BR)</option>
+              <option value="pt-BR-BrendaNeural">Brenda (PT-BR)</option>
+              <option value="en-US-JennyNeural">Jenny (EN-US)</option>
+            </optgroup>
+          </select>
+        </label>
+      </fieldset>
+
+      <!-- ===== TRILHA SONORA ===== -->
+      <fieldset>
+        <legend>🎵 Trilha sonora</legend>
+        <p class="hint">Música de fundo (clima de tensão). Toca por baixo de tudo, com a narração audível por cima.</p>
+        <div class="tabs">
+          <label class="tab"><input type="radio" name="musMode" class="musmode" value="none" checked /> Sem música</label>
+          <label class="tab"><input type="radio" name="musMode" class="musmode" value="file" /> 📤 Enviar</label>
+          <label class="tab"><input type="radio" name="musMode" class="musmode" value="url" /> 🔗 URL</label>
+        </div>
+        <div id="musFile" hidden>
+          <input id="musInput" type="file" accept="audio/*" />
+          <div id="musStatus" class="hint"></div>
+        </div>
+        <div id="musUrlBox" hidden>
+          <input id="musUrl" type="text" placeholder="https://...mp3" />
+        </div>
+        <label>Volume da música
+          <input id="musVol" type="range" min="0" max="1" step="0.05" value="0.2" />
+          <span id="musVolLabel" class="hint">0.20 (baixo, narração em primeiro plano)</span>
+        </label>
+      </fieldset>
+
+      <!-- ===== LEGENDA ===== -->
+      <fieldset>
+        <legend><label class="check inline"><input type="checkbox" id="subOn" checked /> Legenda automática</label></legend>
+        <div id="painelSub">
+          <div class="grid-2">
+            <label>Estilo
+              <select id="subStyle">
+                <option value="classic">Clássico</option>
+                <option value="classic-progressive" selected>Progressivo</option>
+                <option value="classic-one-word">Uma palavra</option>
+                <option value="boxed-line">Linha com caixa</option>
+                <option value="boxed-word">Palavra com caixa</option>
+              </select>
+            </label>
+            <label>Posição
+              <select id="subPos">
+                <option value="bottom-center">Embaixo</option>
+                <option value="mid-bottom-center" selected>Meio-baixo</option>
+                <option value="center-center">Centro</option>
+                <option value="mid-top-center">Meio-alto</option>
+                <option value="top-center">Em cima</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Fonte
+              <select id="subFont">
+                <option value="Oswald Bold" selected>Oswald Bold</option>
+                <option value="Arial">Arial</option>
+                <option value="NotoSans Bold">NotoSans Bold</option>
+                <option value="Anton">Anton</option>
+                <option value="Montserrat">Montserrat</option>
+              </select>
+            </label>
+            <label>Tamanho (px)
+              <input id="subSize" type="number" value="110" min="40" max="220" />
+            </label>
+          </div>
+          <div class="grid-3">
+            <label>Cor da palavra<input id="subWordColor" type="color" value="#FFE600" /></label>
+            <label>Cor da linha<input id="subLineColor" type="color" value="#FFFFFF" /></label>
+            <label>Contorno<input id="subOutlineColor" type="color" value="#000000" /></label>
+          </div>
+          <div class="grid-3">
+            <label>Esp. contorno<input id="subOutlineWidth" type="number" value="6" min="0" max="20" /></label>
+            <label>Palavras/linha<input id="subMaxWords" type="number" value="4" min="1" max="10" /></label>
+            <label class="check stack"><input type="checkbox" id="subCaps" /> MAIÚSCULAS</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ===== FORMATO ===== -->
+      <fieldset>
+        <legend>Formato</legend>
+        <label>Resolução
+          <select id="resol">
+            <option value="1080x1920" selected>9:16 vertical — 1080×1920</option>
+            <option value="1080x1080">1:1 quadrado — 1080×1080</option>
+            <option value="1920x1080">16:9 horizontal — 1920×1080</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <button id="gerar">Gerar vídeo</button>
+      <div id="status" class="status" hidden></div>
+      <a id="download" class="download" hidden download>⬇️ Baixar MP4</a>
+    </section>
+
+    <section class="preview">
+      <div class="preview-frame" id="screen">
+        <video id="player" controls playsinline hidden></video>
+        <div class="placeholder" id="placeholder">
+          <span>9:16</span>
+          <small>seu vídeo aparece aqui</small>
+        </div>
+        <div class="watermark">feito com Estúdio Faceless</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- molde de uma cena -->
+  <template id="cenaTpl">
+    <div class="cena">
+      <div class="cena-head">
+        <span class="cena-num"></span>
+        <button type="button" class="rm" title="Remover cena">✕</button>
+      </div>
+      <label>Narração
+        <textarea class="cena-text" rows="2" placeholder="fala desta cena…"></textarea>
+      </label>
+
+      <div class="tabs">
+        <label class="tab"><input type="radio" class="vm" value="ai" checked /> 🎨 Gerar com IA</label>
+        <label class="tab"><input type="radio" class="vm" value="file" /> 📤 Enviar arquivo</label>
+      </div>
+
+      <!-- modo IA -->
+      <div class="vm-ai">
+        <label>Visual desta cena (prompt em inglês)
+          <input class="cena-prompt" type="text" placeholder="what's in the scene, e.g. astronaut floating over earth" />
+        </label>
+      </div>
+
+      <!-- modo arquivo -->
+      <div class="vm-file" hidden>
+        <label>Sua foto ou vídeo
+          <input class="cena-file" type="file" accept="image/*,video/*" />
+        </label>
+        <div class="cena-file-status hint"></div>
+      </div>
+
+      <label class="check"><input type="checkbox" class="cena-zoom" checked /> Zoom lento (Ken Burns — só p/ imagem)</label>
+    </div>
+  </template>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

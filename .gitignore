@@ -1,0 +1,14 @@
+# Segredos — NUNCA versionar
+.env
+api/secret.php
+api/secret-anthropic.php
+
+# Saídas de render
+*.mp4
+
+# Config local do Claude Code (por máquina)
+.claude/settings.local.json
+
+# Lixo de SO/editor
+.DS_Store
+Thumbs.db
